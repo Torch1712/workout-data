@@ -1,0 +1,2360 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<meta name="theme-color" content="#0066cc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Workout">
+
+<title>Dashboard Exercices V6</title>
+
+<style>
+/* ===================================================== */
+/* THEME GARMIN */
+/* ===================================================== */
+
+body{
+    font-family:'Segoe UI',sans-serif;
+    background:#eef2f7;
+    margin:20px;
+    color:#1f2937;
+}
+h1{
+    color:#0066cc;
+    text-align:center;
+    font-weight:600;
+}
+h2{
+    color:#374151;
+    margin-top:0;
+}
+.card{
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:12px;
+    box-shadow:
+        0 2px 8px rgba(0,0,0,0.08);
+}
+
+/* ===================================================== */
+/* FORMULAIRES */
+/* ===================================================== */
+
+.form-container{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    max-width:500px;
+    margin:auto;
+}
+
+.form-container label{
+    font-weight:600;
+    color:#374151;
+}
+
+input,
+select{
+    padding:10px;
+    font-size:16px;
+    border:1px solid #d1d5db;
+    border-radius:8px;
+    background:white;
+}
+
+input:focus,
+select:focus{
+    outline:none;
+    border-color:#0066cc;
+    box-shadow:
+        0 0 0 3px rgba(0,102,204,0.15);
+}
+
+/* ===================================================== */
+/* BOUTONS */
+/* ===================================================== */
+
+button{
+    padding:10px 14px;
+    cursor:pointer;
+    background:#0066cc;
+    color:white;
+    border:none;
+    border-radius:8px;
+    transition:0.2s;
+}
+
+button:hover{
+    background:#0052a3;
+}
+
+/* ===================================================== */
+/* TABLEAUX */
+/* ===================================================== */
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,
+td{
+    padding:10px;
+    text-align:center;
+    border-bottom:1px solid #e5e7eb;
+}
+
+th{
+    background:#0066cc;
+    color:white;
+}
+
+tr:hover{
+    background:#f5f9ff;
+}
+
+/* ===================================================== */
+/* GRAPHIQUE */
+/* ===================================================== */
+
+.chart-container{
+    position:relative;
+    width:100%;
+    height:400px;
+}
+
+#weeklyChart{
+    width:100% !important;
+    height:100% !important;
+}
+
+/* ===================================================== */
+/* ANNEAUX OBJECTIFS */
+/* ===================================================== */
+
+#progressRings{
+    display:grid;
+    grid-template-columns:
+        repeat(4,1fr);
+    gap:20px;
+    margin-top:20px;
+}
+
+.ring-card{
+    text-align:center;
+}
+
+.progress-ring{
+    width:120px;
+    height:120px;
+    margin:auto;
+}
+
+.progress-ring text{
+    font-size:20px;
+    font-weight:bold;
+    fill:#1f2937;
+}
+
+.progress-value{
+    transition:
+        stroke-dashoffset
+        1.2s ease-out;
+}
+
+/* ===================================================== */
+/* REGULARITE */
+/* ===================================================== */
+
+#streakInfo{
+    font-size:16px;
+    text-align:center;
+    line-height:1.8;
+}
+
+/* ===================================================== */
+/* NAVIGATION EXERCICES */
+/* ===================================================== */
+
+#exerciseTitle{
+    min-width:120px;
+    text-align:center;
+}
+
+#prevExercise,
+#nextExercise{
+    width:50px;
+    height:50px;
+    font-size:18px;
+}
+
+/* ===================================================== */
+/* HISTORIQUE */
+/* ===================================================== */
+
+#history button{
+    margin:2px;
+}
+
+/* ===================================================== */
+/* MOBILE */
+/* ===================================================== */
+
+@media screen and (max-width:768px){
+    body{
+        margin:10px;
+    }
+    h1{
+        font-size:24px;
+    }
+    .card{
+        padding:12px;
+    }
+    #progressRings{
+        grid-template-columns:
+            repeat(2,1fr);
+    }
+    .progress-ring{
+        width:100px;
+        height:100px;
+    }
+    .chart-container{
+        height:300px;
+    }
+    button{
+        min-height:44px;
+    }
+}
+
+/* ===================================================
+
+/* ======================= */
+/* Historique mobile */
+/* ======================= */
+
+#historyCards{
+    display:none;
+}
+
+@media screen and (max-width:768px){
+    table{
+        display:none;
+    }
+    #historyCards{
+        display:block;
+    }
+    .history-card{
+        background:white;
+        border-radius:12px;
+        padding:15px;
+        margin-bottom:12px;
+        box-shadow:
+            0 2px 6px rgba(0,0,0,0.08);
+    }
+    .history-date{
+        font-weight:bold;
+        font-size:16px;
+        margin-bottom:10px;
+    }
+    .history-row{
+        margin-bottom:6px;
+    }
+    .history-actions{
+        margin-top:12px;
+        display:flex;
+        gap:10px;
+    }
+    .history-actions button{
+        flex:1;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+    <h2>➕ Nouvelle séance</h2>
+
+    <div class="form-container">
+
+		<label for="date">
+			Date
+		</label>
+
+		<input
+			type="date"
+			id="date">
+
+		<label for="pompes">
+			Pompes
+		</label>
+
+		<input
+			type="number"
+			id="pompes"
+			min="0">
+
+		<label for="squats">
+			Squats
+		</label>
+
+		<input
+			type="number"
+			id="squats"
+			min="0">
+
+		<label for="pompesv">
+			Pompes V
+		</label>
+
+		<input
+			type="number"
+			id="pompesv"
+			min="0">
+
+		<label for="abdos">
+			Abdos
+		</label>
+
+		<input
+			type="number"
+			id="abdos"
+			min="0">
+
+		<button id="saveBtn">
+
+			Enregistrer
+
+		</button>
+
+	</div>
+</div>
+<div class="card">
+
+    <h2>🎯 Objectifs hebdomadaires</h2>
+
+    <div class="form-container">
+
+        <label>
+            Année
+        </label>
+
+        <select id="targetYear">
+        </select>
+
+        <label>
+            Semaine
+        </label>
+
+        <select id="targetWeek">
+        </select>
+
+        <label>
+            Pompes
+        </label>
+
+        <input
+            type="number"
+            id="targetPompes"
+            min="0">
+
+        <label>
+            Squats
+        </label>
+
+        <input
+            type="number"
+            id="targetSquats"
+            min="0">
+
+        <label>
+            Pompes V
+        </label>
+
+        <input
+            type="number"
+            id="targetPompesV"
+            min="0">
+
+        <label>
+            Abdos
+        </label>
+
+        <input
+            type="number"
+            id="targetAbdos"
+            min="0">
+
+        <button id="saveTargetBtn">
+
+            💾 Sauvegarder les objectifs
+
+        </button>
+
+        <button id="copyPreviousBtn">
+
+            📋 Copier la semaine précédente
+
+        </button>
+
+    </div>
+	<hr>
+		<div id="progressRings"
+			style="
+			display:grid;
+			grid-template-columns:repeat(4,1fr);
+			gap:20px;
+			margin-top:20px;
+		">
+		</div>
+</div>
+
+<div class="card">
+	
+    <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        margin-bottom:15px;
+    ">
+
+	<div style="
+		display:flex;
+		justify-content:center;
+		align-items:center;
+		gap:20px;
+	">
+
+		<button id="prevExercise">
+			⬅️
+		</button>
+
+		<h2 id="exerciseTitle">
+
+			Pompes
+
+		</h2>
+
+		<button id="nextExercise">
+			➡️
+		</button>
+
+	</div>
+
+        <div>
+
+            <label for="yearSelect">
+
+                Année :
+
+            </label>
+
+            <select id="yearSelect">
+
+            </select>
+
+        </div>
+
+    </div>
+
+	<div class="chart-container">
+		<canvas id="weeklyChart"></canvas>
+	</div>
+	
+	<div class="card">
+		<h2>🔥 Régularité</h2>
+		<div id="streakInfo"></div>
+	</div>
+
+</div>
+
+<div class="card">
+
+<h2>Historique</h2>
+
+<table>
+
+<thead>
+
+<tr>
+	<th>Date</th>
+	<th>Pompes</th>
+	<th>Squats</th>
+	<th>Pompes V</th>
+	<th>Abdos</th>
+	<th>Actions</th>
+</tr>
+
+</thead>
+	<tbody id="history">
+</tbody>
+
+</table>
+	<div id="historyCards">
+</div>
+
+</table>
+
+</div>
+
+<div class="card">
+
+    <h2>💾 Sauvegarde</h2>
+
+    <button id="exportJsonBtn">
+
+        📤 Export JSON
+
+    </button>
+
+    <input
+        type="file"
+        id="importJsonInput"
+        accept=".json"
+        style="display:none;">
+
+    <button id="importJsonBtn">
+
+        📥 Import JSON
+
+    </button>
+
+</div>
+
+<script>
+
+const STORAGE_KEY = "sport_dashboard";
+
+const TARGET_KEY = "sport_dashboard_targets";
+
+let sessions =
+    JSON.parse(
+        localStorage.getItem(
+            STORAGE_KEY
+        ) || "[]"
+    );
+
+let editIndex = -1;
+
+let weeklyChart = null;
+
+const exercises = [
+    "Pompes",
+    "Squats",
+    "Pompes V",
+    "Abdos"
+];
+
+let currentExercise = 0;
+
+function saveData(){
+
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(
+            sessions
+        )
+    );
+}
+
+function getISOWeek(date){
+
+    const d =
+        new Date(date);
+
+    d.setHours(
+        0,0,0,0
+    );
+
+    d.setDate(
+        d.getDate() +
+        4 -
+        (d.getDay() || 7)
+    );
+
+    const yearStart =
+        new Date(
+            d.getFullYear(),
+            0,
+            1
+        );
+
+    const week =
+        Math.ceil(
+            (
+                (
+                    (
+                        d - yearStart
+                    ) /
+                    86400000
+                ) + 1
+            ) / 7
+        );
+
+    return {
+
+        year:
+            d.getFullYear(),
+
+        week:
+            week
+    };
+}
+
+function getCurrentWeekInfo(){
+
+    const today =
+        new Date();
+
+    return getISOWeek(today);
+}
+
+function populateYears(){
+
+    const select =
+        document.getElementById(
+            "yearSelect"
+        );
+
+    const current =
+        select.value;
+
+    const years =
+        [...new Set(
+
+            sessions.map(
+                s =>
+                new Date(
+                    s.date
+                ).getFullYear()
+            )
+
+        )].sort();
+
+    if(
+        years.length === 0
+    ){
+
+        years.push(
+            new Date()
+            .getFullYear()
+        );
+    }
+
+    select.innerHTML = "";
+
+    years.forEach(year=>{
+
+        const option =
+            document.createElement(
+                "option"
+            );
+
+        option.value =
+            year;
+
+        option.textContent =
+            year;
+
+        select.appendChild(
+            option
+        );
+    });
+
+    if(current){
+
+        select.value =
+            current;
+    }
+}
+
+function buildWeeklyData(){
+
+    const selectedYear =
+        Number(
+            document
+            .getElementById(
+                "yearSelect"
+            )
+            .value
+        );
+
+    const weeks = {};
+
+    for(
+        let i = 1;
+        i <= 52;
+        i++
+    ){
+
+        const key =
+            "S" +
+            String(i)
+            .padStart(2,'0');
+
+        weeks[key] = {
+
+            pompes:0,
+            squats:0,
+            pompesv:0,
+            abdos:0
+        };
+    }
+
+    sessions.forEach(session=>{
+
+        const info =
+            getISOWeek(
+                session.date
+            );
+
+        if(
+            info.year !==
+            selectedYear
+        ){
+            return;
+        }
+
+        const key =
+            "S" +
+            String(
+                info.week
+            ).padStart(
+                2,
+                '0'
+            );
+
+        if(
+            !weeks[key]
+        ){
+            return;
+        }
+
+        weeks[key].pompes +=
+            session.pompes;
+
+        weeks[key].squats +=
+            session.squats;
+
+        weeks[key].pompesv +=
+            session.pompesv;
+
+        weeks[key].abdos +=
+            session.abdos;
+    });
+
+    return weeks;
+}
+
+function drawWeeklyChart(){
+
+    const weeks =
+        buildWeeklyData();
+
+    const labels =
+        Object.keys(weeks);
+
+    const ctx =
+        document.getElementById(
+            "weeklyChart"
+        );
+
+    if(weeklyChart){
+
+        weeklyChart.destroy();
+    }
+
+    const selectedExercise =
+        exercises[
+            currentExercise
+        ];
+
+    document
+    .getElementById(
+        "exerciseTitle"
+    )
+    .textContent =
+        selectedExercise;
+
+    let values = [];
+
+    let targetField = "";
+
+    if(
+        selectedExercise ===
+        "Pompes"
+    ){
+
+        values =
+            labels.map(
+                l =>
+                weeks[l].pompes
+            );
+
+        targetField =
+            "pompes";
+    }
+
+    if(
+        selectedExercise ===
+        "Squats"
+    ){
+
+        values =
+            labels.map(
+                l =>
+                weeks[l].squats
+            );
+
+        targetField =
+            "squats";
+    }
+
+    if(
+        selectedExercise ===
+        "Pompes V"
+    ){
+
+        values =
+            labels.map(
+                l =>
+                weeks[l].pompesv
+            );
+
+        targetField =
+            "pompesv";
+    }
+
+    if(
+        selectedExercise ===
+        "Abdos"
+    ){
+
+        values =
+            labels.map(
+                l =>
+                weeks[l].abdos
+            );
+
+        targetField =
+            "abdos";
+    }
+
+    const targets =
+        JSON.parse(
+            localStorage.getItem(
+                TARGET_KEY
+            ) || "{}"
+        );
+
+    const selectedYear =
+        Number(
+            document
+            .getElementById(
+                "yearSelect"
+            )
+            .value
+        );
+
+    const targetValues =
+        labels.map(label => {
+
+            const key =
+                selectedYear +
+                "-" +
+                label;
+
+            if(
+                !targets[key]
+            ){
+                return 0;
+            }
+
+            return (
+                targets[key][targetField]
+                || 0
+            );
+
+        });
+
+    const barColors =
+        values.map(
+            (
+                value,
+                index
+            ) =>
+
+            value >=
+            targetValues[index]
+
+            ?
+
+            "#43a047"
+
+            :
+
+            "#e53935"
+        );
+
+    weeklyChart =
+        new Chart(ctx,{
+
+        data:{
+
+            labels:labels,
+
+            datasets:[
+
+                {
+
+                    type:"bar",
+
+                    label:"Réalisé",
+
+                    data:values,
+
+                    backgroundColor:
+                        barColors,
+
+                    borderRadius:4
+                },
+
+                {
+
+                    type:"line",
+
+                    label:"Objectif",
+
+                    data:targetValues,
+
+                    borderColor:
+                        "#1e88e5",
+
+                    borderWidth:3,
+
+                    pointRadius:4,
+
+                    pointHoverRadius:6,
+
+                    tension:0
+                }
+            ]
+        },
+
+        options:{
+
+            responsive:true,
+
+            maintainAspectRatio:false,
+
+            interaction:{
+
+                intersect:false,
+
+                mode:"index"
+            },
+
+            plugins:{
+
+                legend:{
+
+                    position:"top"
+                }
+            },
+
+            scales:{
+
+                y:{
+
+                    beginAtZero:true
+                }
+            }
+        }
+    });
+}
+
+
+function render(){
+
+    populateYears();
+	populateTargetSelectors();
+
+    const history =
+        document.getElementById(
+            "history"
+        );
+    history.innerHTML = "";
+	
+	const historyCards =
+    document.getElementById(
+        "historyCards"
+    );
+	historyCards.innerHTML = "";
+
+    const sortedSessions =
+    sessions
+    .map((session,index)=>({
+
+        session,
+        originalIndex:index
+
+    }))
+    .sort(
+        (a,b)=>
+
+        new Date(
+            b.session.date
+        )
+
+        -
+
+        new Date(
+            a.session.date
+        )
+    );
+
+	sortedSessions.forEach(item=>{
+
+    const s =
+        item.session;
+
+    const tr =
+        document.createElement(
+            "tr"
+        );
+
+    tr.innerHTML = `
+        <td>${s.date}</td>
+        <td>${s.pompes}</td>
+        <td>${s.squats}</td>
+        <td>${s.pompesv}</td>
+        <td>${s.abdos}</td>
+        <td>
+            <button onclick="editRow(${item.originalIndex})">
+                ✏️
+            </button>
+
+            <button onclick="deleteRow(${item.originalIndex})">
+                🗑️
+            </button>
+        </td>
+    `;
+
+    history.appendChild(tr);
+
+    const card =
+        document.createElement(
+            "div"
+        );
+
+    card.className =
+        "history-card";
+
+    card.innerHTML = `
+
+        <div class="history-date">
+
+            ${s.date}
+
+        </div>
+
+        <div class="history-row">
+
+            💪 Pompes :
+            ${s.pompes}
+
+        </div>
+
+        <div class="history-row">
+
+            🦵 Squats :
+            ${s.squats}
+
+        </div>
+
+        <div class="history-row">
+
+            🔺 Pompes V :
+            ${s.pompesv}
+
+        </div>
+
+        <div class="history-row">
+
+            🔥 Abdos :
+            ${s.abdos}
+
+        </div>
+
+        <div class="history-actions">
+
+            <button onclick="editRow(${item.originalIndex})">
+
+                ✏️ Modifier
+
+            </button>
+
+            <button onclick="deleteRow(${item.originalIndex})">
+
+                🗑️ Supprimer
+
+            </button>
+
+        </div>
+    `;
+
+    historyCards.appendChild(card);
+
+	});
+
+
+    drawWeeklyChart();
+	drawProgressRings();
+	calculateStreaks();
+}
+
+function addOrUpdate(){
+
+    const session = {
+
+        date:
+            document.getElementById(
+                "date"
+            ).value,
+
+        pompes:
+            Number(
+                document
+                .getElementById(
+                    "pompes"
+                ).value
+            ) || 0,
+
+        squats:
+            Number(
+                document
+                .getElementById(
+                    "squats"
+                ).value
+            ) || 0,
+
+        pompesv:
+            Number(
+                document
+                .getElementById(
+                    "pompesv"
+                ).value
+            ) || 0,
+
+        abdos:
+            Number(
+                document
+                .getElementById(
+                    "abdos"
+                ).value
+            ) || 0
+    };
+
+    if(
+        !session.date
+    ){
+
+        alert(
+            "Veuillez saisir une date"
+        );
+
+        return;
+    }
+
+    if(
+        editIndex >= 0
+    ){
+
+        sessions[
+            editIndex
+        ] = session;
+
+        editIndex = -1;
+
+        document
+            .getElementById(
+                "saveBtn"
+            )
+            .textContent =
+            "Enregistrer";
+    }
+    else{
+
+        sessions.push(
+            session
+        );
+    }
+
+    saveData();
+
+    render();
+}
+
+function deleteRow(index){
+
+    if(
+        confirm(
+            "Supprimer cette ligne ?"
+        )
+    ){
+
+        sessions.splice(
+            index,
+            1
+        );
+
+        saveData();
+
+        render();
+    }
+}
+
+function editRow(index){
+
+    const s =
+        sessions[index];
+
+    document
+        .getElementById(
+            "date"
+        ).value =
+        s.date;
+
+    document
+        .getElementById(
+            "pompes"
+        ).value =
+        s.pompes;
+
+    document
+        .getElementById(
+            "squats"
+        ).value =
+        s.squats;
+
+    document
+        .getElementById(
+            "pompesv"
+        ).value =
+        s.pompesv;
+
+    document
+        .getElementById(
+            "abdos"
+        ).value =
+        s.abdos;
+
+    editIndex =
+        index;
+
+    document
+        .getElementById(
+            "saveBtn"
+        ).textContent =
+        "Mettre à jour";
+}
+
+document
+.getElementById(
+    "saveBtn"
+)
+.addEventListener(
+    "click",
+    addOrUpdate
+);
+
+document
+.getElementById(
+    "yearSelect"
+)
+.addEventListener(
+    "change",
+    drawWeeklyChart
+);
+
+document
+.getElementById(
+    "prevExercise"
+)
+.addEventListener(
+    "click",
+    ()=>{
+
+        currentExercise--;
+
+        if(
+            currentExercise < 0
+        ){
+
+            currentExercise =
+                exercises.length - 1;
+        }
+
+        drawWeeklyChart();
+    }
+);
+
+document
+.getElementById(
+    "nextExercise"
+)
+.addEventListener(
+    "click",
+    ()=>{
+
+        currentExercise++;
+
+        if(
+            currentExercise
+            >=
+            exercises.length
+        ){
+
+            currentExercise = 0;
+        }
+
+        drawWeeklyChart();
+    }
+);
+
+function populateTargetSelectors(){
+
+    const yearSelect =
+        document.getElementById(
+            "targetYear"
+        );
+
+    const weekSelect =
+        document.getElementById(
+            "targetWeek"
+        );
+
+    if(
+        yearSelect.options.length === 0
+    ){
+
+        for(
+            let year = 2025;
+            year <= 2035;
+            year++
+        ){
+
+            yearSelect.innerHTML +=
+            `
+                <option value="${year}">
+                    ${year}
+                </option>
+            `;
+        }
+    }
+
+    if(
+        weekSelect.options.length === 0
+    ){
+
+        for(
+            let week = 1;
+            week <= 52;
+            week++
+        ){
+
+            weekSelect.innerHTML +=
+            `
+                <option value="${week}">
+                    S${String(week)
+                        .padStart(2,'0')}
+                </option>
+            `;
+        }
+    }
+	const current =
+		getCurrentWeekInfo();
+
+	if(
+		yearSelect.options.length > 0 &&
+		yearSelect.dataset.initialized !== "true"
+	){
+
+		yearSelect.value =
+			current.year;
+
+		weekSelect.value =
+			current.week;
+
+		yearSelect.dataset.initialized =
+			"true";
+	}
+}
+
+function saveTargets(){
+
+    const year =
+        document.getElementById(
+            "targetYear"
+        ).value;
+
+    const week =
+        document.getElementById(
+            "targetWeek"
+        ).value;
+
+    const key =
+        year +
+        "-S" +
+        String(week)
+        .padStart(2,'0');
+
+    let targets =
+        JSON.parse(
+            localStorage.getItem(
+                TARGET_KEY
+            ) || "{}"
+        );
+
+    targets[key] = {
+
+        pompes:
+            Number(
+                document.getElementById(
+                    "targetPompes"
+                ).value
+            ) || 0,
+
+        squats:
+            Number(
+                document.getElementById(
+                    "targetSquats"
+                ).value
+            ) || 0,
+
+        pompesv:
+            Number(
+                document.getElementById(
+                    "targetPompesV"
+                ).value
+            ) || 0,
+
+        abdos:
+            Number(
+                document.getElementById(
+                    "targetAbdos"
+                ).value
+            ) || 0
+    };
+
+    localStorage.setItem(
+        TARGET_KEY,
+        JSON.stringify(
+            targets
+        )
+    );
+
+    alert(
+        "Objectifs sauvegardés"
+    );
+	drawProgressRings();
+}
+
+function loadTargets(){
+
+    const year =
+        document.getElementById(
+            "targetYear"
+        ).value;
+
+    const week =
+        document.getElementById(
+            "targetWeek"
+        ).value;
+
+    const key =
+        year +
+        "-S" +
+        String(week)
+        .padStart(2,'0');
+
+    const targets =
+        JSON.parse(
+            localStorage.getItem(
+                TARGET_KEY
+            ) || "{}"
+        );
+
+    const current =
+        targets[key] || {
+
+            pompes:0,
+            squats:0,
+            pompesv:0,
+            abdos:0
+        };
+
+    document.getElementById(
+        "targetPompes"
+    ).value =
+        current.pompes;
+
+    document.getElementById(
+        "targetSquats"
+    ).value =
+        current.squats;
+
+    document.getElementById(
+        "targetPompesV"
+    ).value =
+        current.pompesv;
+
+    document.getElementById(
+        "targetAbdos"
+    ).value =
+        current.abdos;
+}
+
+function copyPreviousWeekTargets(){
+
+    const year =
+        Number(
+            document.getElementById(
+                "targetYear"
+            ).value
+        );
+
+    const week =
+        Number(
+            document.getElementById(
+                "targetWeek"
+            ).value
+        );
+
+    if(week <= 1){
+
+        alert(
+            "Impossible de copier la semaine précédente."
+        );
+
+        return;
+    }
+
+    const previousKey =
+        year +
+        "-S" +
+        String(week - 1)
+        .padStart(2,'0');
+
+    const targets =
+        JSON.parse(
+            localStorage.getItem(
+                TARGET_KEY
+            ) || "{}"
+        );
+
+    const previousTargets =
+        targets[previousKey];
+
+    if(!previousTargets){
+
+        alert(
+            "Aucun objectif trouvé pour la semaine précédente."
+        );
+
+        return;
+    }
+
+    document.getElementById(
+        "targetPompes"
+    ).value =
+        previousTargets.pompes;
+
+    document.getElementById(
+        "targetSquats"
+    ).value =
+        previousTargets.squats;
+
+    document.getElementById(
+        "targetPompesV"
+    ).value =
+        previousTargets.pompesv;
+
+    document.getElementById(
+        "targetAbdos"
+    ).value =
+        previousTargets.abdos;
+}
+
+function exportJson(){
+
+    const exportData = {
+
+        sessions: sessions,
+
+        targets: JSON.parse(
+            localStorage.getItem(
+                TARGET_KEY
+            ) || "{}"
+        )
+    };
+
+    const blob =
+        new Blob(
+
+            [
+                JSON.stringify(
+                    exportData,
+                    null,
+                    2
+                )
+            ],
+
+            {
+                type:
+                "application/json"
+            }
+        );
+
+    const link =
+        document.createElement(
+            "a"
+        );
+
+    link.href =
+        URL.createObjectURL(
+            blob
+        );
+
+    const today =
+        new Date()
+        .toISOString()
+        .substring(0,10);
+
+    link.download =
+        `dashboard_backup_${today}.json`;
+
+    link.click();
+}
+
+function importJson(event){
+
+    const file =
+        event.target.files[0];
+
+    if(!file){
+        return;
+    }
+
+    const reader =
+        new FileReader();
+
+    reader.onload =
+        function(e){
+
+            try{
+
+                const data =
+                    JSON.parse(
+                        e.target.result
+                    );
+
+                if(
+                    data.sessions
+                ){
+
+                    sessions =
+                        data.sessions;
+
+                    localStorage.setItem(
+                        STORAGE_KEY,
+                        JSON.stringify(
+                            sessions
+                        )
+                    );
+                }
+
+                if(
+                    data.targets
+                ){
+
+                    localStorage.setItem(
+                        TARGET_KEY,
+                        JSON.stringify(
+                            data.targets
+                        )
+                    );
+                }
+
+                render();
+
+                loadTargets();
+
+                alert(
+                    "Import réussi"
+                );
+
+            }
+            catch(error){
+
+                alert(
+                    "Fichier JSON invalide"
+                );
+            }
+        };
+
+    reader.readAsText(
+        file
+    );
+}
+
+
+document
+.getElementById(
+    "saveTargetBtn"
+)
+.addEventListener(
+    "click",
+    saveTargets
+);
+
+document
+.getElementById(
+    "targetYear"
+)
+.addEventListener(
+    "change",
+    ()=>{
+    loadTargets();
+    drawProgressRings();
+	}
+);
+
+document
+.getElementById(
+    "targetWeek"
+)
+.addEventListener(
+    "change",
+	()=>{
+    loadTargets();
+    drawProgressRings();
+	}
+);
+
+function animateRings(){
+
+    const rings =
+        document.querySelectorAll(
+            ".progress-value"
+        );
+
+    rings.forEach(ring => {
+
+        const target =
+            ring.dataset.target;
+
+        setTimeout(() => {
+
+            ring.style.strokeDashoffset =
+                target;
+
+        }, 100);
+    });
+}
+
+function drawProgressRings(){
+
+    const year =
+        document.getElementById(
+            "targetYear"
+        ).value;
+
+    const week =
+        document.getElementById(
+            "targetWeek"
+        ).value;
+
+    const key =
+        year +
+        "-S" +
+        String(week)
+        .padStart(2,'0');
+
+    const targets =
+        JSON.parse(
+            localStorage.getItem(
+                TARGET_KEY
+            ) || "{}"
+        );
+
+    const currentTargets =
+        targets[key] || {
+
+            pompes:0,
+            squats:0,
+            pompesv:0,
+            abdos:0
+        };
+
+    let current = {
+
+        pompes:0,
+        squats:0,
+        pompesv:0,
+        abdos:0
+    };
+
+    sessions.forEach(s=>{
+
+        const info =
+            getISOWeek(
+                s.date
+            );
+
+        if(
+            info.year ==
+            year &&
+            info.week ==
+            week
+        ){
+
+            current.pompes +=
+                s.pompes;
+
+            current.squats +=
+                s.squats;
+
+            current.pompesv +=
+                s.pompesv;
+
+            current.abdos +=
+                s.abdos;
+        }
+    });
+
+    const exercises = [
+
+        {
+            label:"Pompes",
+            value:current.pompes,
+            target:currentTargets.pompes,
+        },
+
+        {
+            label:"Squats",
+            value:current.squats,
+            target:currentTargets.squats,
+        },
+
+        {
+            label:"Pompes V",
+            value:current.pompesv,
+            target:currentTargets.pompesv,
+        },
+
+        {
+            label:"Abdos",
+            value:current.abdos,
+            target:currentTargets.abdos,
+        }
+
+    ];
+
+    let html = "";
+
+    exercises.forEach(ex=>{
+
+        const percent =
+
+            ex.target > 0
+
+            ?
+
+            Math.round(
+                ex.value /
+                ex.target *
+                100
+            )
+
+            :
+
+            0;
+		
+		const ringColor =
+
+			percent >= 100
+
+			?
+
+			"#43a047"   // vert
+
+			:
+
+			"#e53935";  // rouge
+
+        const radius = 45;
+
+        const circumference =
+
+            2 *
+            Math.PI *
+            radius;
+
+        const offset =
+
+            circumference *
+
+            (
+                1 -
+                Math.min(
+                    percent,
+                    100
+                ) / 100
+            );
+
+        html += `
+
+        <div class="ring-card">
+
+            <svg
+                class="progress-ring"
+                viewBox="0 0 120 120">
+
+                <circle
+                    cx="60"
+                    cy="60"
+                    r="${radius}"
+                    fill="none"
+                    stroke="#e5e7eb"
+                    stroke-width="10"/>
+
+				 <circle
+					class="progress-value"
+					cx="60"
+					cy="60"
+					r="${radius}"
+					fill="none"
+					stroke="${ringColor}"
+					stroke-width="10"
+					stroke-dasharray="${circumference}"
+					stroke-dashoffset="${circumference}"
+					data-target="${offset}"
+					transform="rotate(-90 60 60)"/>
+
+                <text
+                    x="60"
+                    y="67"
+                    text-anchor="middle">
+
+                    ${percent}%
+                </text>
+
+            </svg>
+
+            <div>
+
+                <strong>
+
+                    ${ex.label}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                ${ex.value} /
+                ${ex.target}
+
+            </div>
+
+        </div>
+        `;
+    });
+
+    document
+        .getElementById(
+            "progressRings"
+        )
+        .innerHTML =
+        html;
+	animateRings();
+}
+
+function calculateStreaks(){
+
+    const targets =
+        JSON.parse(
+            localStorage.getItem(
+                TARGET_KEY
+            ) || "{}"
+        );
+
+    const allWeeks =
+        Object.keys(targets)
+        .sort();
+
+    let currentStreak = 0;
+    let bestStreak = 0;
+    let runningStreak = 0;
+
+    allWeeks.forEach(weekKey=>{
+
+        const target =
+            targets[weekKey];
+
+        let realised = {
+
+            pompes:0,
+            squats:0,
+            pompesv:0,
+            abdos:0
+        };
+
+        sessions.forEach(session=>{
+
+            const info =
+                getISOWeek(
+                    session.date
+                );
+
+            const sessionKey =
+                info.year +
+                "-S" +
+                String(info.week)
+                .padStart(2,'0');
+
+            if(
+                sessionKey ===
+                weekKey
+            ){
+
+                realised.pompes +=
+                    session.pompes;
+
+                realised.squats +=
+                    session.squats;
+
+                realised.pompesv +=
+                    session.pompesv;
+
+                realised.abdos +=
+                    session.abdos;
+            }
+        });
+
+        const weekValidated =
+
+            realised.pompes >=
+            target.pompes
+
+            &&
+
+            realised.squats >=
+            target.squats
+
+            &&
+
+            realised.pompesv >=
+            target.pompesv
+
+            &&
+
+            realised.abdos >=
+            target.abdos;
+
+        if(
+            weekValidated
+        ){
+
+            runningStreak++;
+
+            if(
+                runningStreak >
+                bestStreak
+            ){
+
+                bestStreak =
+                    runningStreak;
+            }
+        }
+        else{
+
+            runningStreak = 0;
+        }
+    });
+
+    currentStreak = 0;
+
+    for(
+        let i =
+            allWeeks.length - 1;
+        i >= 0;
+        i--
+    ){
+
+        const weekKey =
+            allWeeks[i];
+
+        const target =
+            targets[weekKey];
+
+        let realised = {
+
+            pompes:0,
+            squats:0,
+            pompesv:0,
+            abdos:0
+        };
+
+        sessions.forEach(session=>{
+
+            const info =
+                getISOWeek(
+                    session.date
+                );
+
+            const sessionKey =
+                info.year +
+                "-S" +
+                String(info.week)
+                .padStart(2,'0');
+
+            if(
+                sessionKey ===
+                weekKey
+            ){
+
+                realised.pompes +=
+                    session.pompes;
+
+                realised.squats +=
+                    session.squats;
+
+                realised.pompesv +=
+                    session.pompesv;
+
+                realised.abdos +=
+                    session.abdos;
+            }
+        });
+
+        const weekValidated =
+
+            realised.pompes >=
+            target.pompes
+
+            &&
+
+            realised.squats >=
+            target.squats
+
+            &&
+
+            realised.pompesv >=
+            target.pompesv
+
+            &&
+
+            realised.abdos >=
+            target.abdos;
+
+        if(
+            weekValidated
+        ){
+
+            currentStreak++;
+        }
+        else{
+
+            break;
+        }
+    }
+
+    document
+        .getElementById(
+            "streakInfo"
+        )
+        .innerHTML = `
+
+        <div style="font-size:18px;">
+
+            🔥 Série actuelle :
+            <strong>
+                ${currentStreak}
+            </strong>
+            semaine(s)
+
+        </div>
+
+        <br>
+
+        <div style="font-size:18px;">
+
+            🏆 Record :
+            <strong>
+                ${bestStreak}
+            </strong>
+            semaine(s)
+
+        </div>
+
+        <br>
+
+        <div>
+
+            ✅ Semaines validées :
+            ${
+                allWeeks.filter(
+                    week=>{
+
+                        const target =
+                            targets[week];
+
+                        let realised = {
+
+                            pompes:0,
+                            squats:0,
+                            pompesv:0,
+                            abdos:0
+                        };
+
+                        sessions.forEach(s=>{
+
+                            const info =
+                                getISOWeek(
+                                    s.date
+                                );
+
+                            const key =
+                                info.year +
+                                "-S" +
+                                String(info.week)
+                                .padStart(2,'0');
+
+                            if(
+                                key === week
+                            ){
+
+                                realised.pompes += s.pompes;
+                                realised.squats += s.squats;
+                                realised.pompesv += s.pompesv;
+                                realised.abdos += s.abdos;
+                            }
+                        });
+
+                        return (
+
+                            realised.pompes >= target.pompes
+
+                            &&
+
+                            realised.squats >= target.squats
+
+                            &&
+
+                            realised.pompesv >= target.pompesv
+
+                            &&
+
+                            realised.abdos >= target.abdos
+                        );
+                    }
+                ).length
+            }
+
+            /
+
+            ${allWeeks.length}
+
+        </div>
+
+    `;
+}
+
+document
+.getElementById(
+    "copyPreviousBtn"
+)
+.addEventListener(
+    "click",
+    copyPreviousWeekTargets
+);
+
+document
+.getElementById(
+    "exportJsonBtn"
+)
+.addEventListener(
+    "click",
+    exportJson
+);
+
+document
+.getElementById(
+    "importJsonBtn"
+)
+.addEventListener(
+    "click",
+    () => {
+
+        document
+        .getElementById(
+            "importJsonInput"
+        )
+        .click();
+    }
+);
+
+document
+.getElementById(
+    "importJsonInput"
+)
+.addEventListener(
+    "change",
+    importJson
+);
+
+function setTodayDate(){
+
+    const today =
+        new Date();
+
+    const localDate =
+
+        today.getFullYear()
+        + "-"
+        + String(
+            today.getMonth()+1
+        ).padStart(2,"0")
+        + "-"
+        + String(
+            today.getDate()
+        ).padStart(2,"0");
+
+    document
+        .getElementById(
+            "date"
+        )
+        .value = localDate;
+}
+
+setTodayDate();
+render();
+
+loadTargets();
+
+</script>
+
+</body>
+</html>
