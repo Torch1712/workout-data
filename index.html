@@ -236,6 +236,13 @@ tr:hover{
     button{
         min-height:44px;
     }
+	.targets-header{
+		flex-wrap:wrap;
+		justify-content:space-between;
+	}
+	.targets-header h2{
+		font-size:18px;
+	}
 }
 
 /* ===================================================
@@ -280,7 +287,62 @@ tr:hover{
         flex:1;
     }
 }
+
+.switch{
+    position:relative;
+    display:inline-block;
+    width:50px;
+    height:28px;
+}
+.switch input{
+    opacity:0;
+    width:0;
+    height:0;
+}
+.slider{
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    bottom:0;
+    background:#ccc;
+    border-radius:34px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.slider:before{
+    position:absolute;
+    content:"";
+    height:20px;
+    width:20px;
+    left:4px;
+    bottom:4px;
+    background:white;
+    border-radius:50%;
+    transition:.3s;
+}
+input:checked + .slider{
+    background:#0066cc;
+}
+input:checked + .slider:before{
+    transform:
+    translateX(22px);
+}
  
+.targets-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:15px;
+}
+
+.targets-header h2{
+    margin:0;
+}
+
+
 
 </style>
 
@@ -347,76 +409,89 @@ tr:hover{
 	</div>
 </div>
 <div class="card">
+	
+	<div class="targets-header">
+		<h2>
+			🎯 Objectifs hebdomadaires
+		</h2>
+		<label class="switch">
+			<input
+				type="checkbox"
+				id="toggleTargetsChk"
+				checked>
 
-    <h2>🎯 Objectifs hebdomadaires</h2>
+			<span class="slider"></span>
+		</label>
+	</div>
+	<div id="targetsSection">
+		<div class="form-container">
 
-    <div class="form-container">
+			<label>
+				Année
+			</label>
 
-        <label>
-            Année
-        </label>
+			<select id="targetYear">
+			</select>
 
-        <select id="targetYear">
-        </select>
+			<label>
+				Semaine
+			</label>
 
-        <label>
-            Semaine
-        </label>
+			<select id="targetWeek">
+			</select>
 
-        <select id="targetWeek">
-        </select>
+			<label>
+				Pompes
+			</label>
 
-        <label>
-            Pompes
-        </label>
+			<input
+				type="number"
+				id="targetPompes"
+				min="0">
 
-        <input
-            type="number"
-            id="targetPompes"
-            min="0">
+			<label>
+				Squats
+			</label>
 
-        <label>
-            Squats
-        </label>
+			<input
+				type="number"
+				id="targetSquats"
+				min="0">
 
-        <input
-            type="number"
-            id="targetSquats"
-            min="0">
+			<label>
+				Pompes V
+			</label>
 
-        <label>
-            Pompes V
-        </label>
+			<input
+				type="number"
+				id="targetPompesV"
+				min="0">
 
-        <input
-            type="number"
-            id="targetPompesV"
-            min="0">
+			<label>
+				Abdos
+			</label>
 
-        <label>
-            Abdos
-        </label>
+			<input
+				type="number"
+				id="targetAbdos"
+				min="0">
 
-        <input
-            type="number"
-            id="targetAbdos"
-            min="0">
+			<button id="saveTargetBtn">
 
-        <button id="saveTargetBtn">
+				💾 Sauvegarder les objectifs
 
-            💾 Sauvegarder les objectifs
+			</button>
 
-        </button>
+			<button id="copyPreviousBtn">
 
-        <button id="copyPreviousBtn">
+				📋 Copier la semaine précédente
 
-            📋 Copier la semaine précédente
+			</button>
 
-        </button>
-
-    </div>
+		</div>
+	</div>
 	<hr>
-		<div id="progressRings">
+	<div id="progressRings">
 	</div>
 </div>
 
@@ -2318,6 +2393,73 @@ document
     importJson
 );
 
+function toggleTargets(){
+
+    const visible =
+
+        document
+        .getElementById(
+            "toggleTargetsChk"
+        )
+        .checked;
+
+    document
+        .getElementById(
+            "targetsSection"
+        )
+        .style.display =
+
+        visible
+
+        ? "block"
+
+        : "none";
+
+    localStorage.setItem(
+
+        "targetsVisible",
+
+        visible
+    );
+}
+
+function restoreTargetsVisibility(){
+
+    const visible =
+
+        localStorage.getItem(
+            "targetsVisible"
+        );
+
+    const checkbox =
+
+        document
+        .getElementById(
+            "toggleTargetsChk"
+        );
+
+    if(
+        visible === "false"
+    ){
+
+        checkbox.checked = false;
+
+        document
+        .getElementById(
+            "targetsSection"
+        )
+        .style.display = "none";
+    }
+}
+document
+.getElementById(
+    "toggleTargetsChk"
+)
+.addEventListener(
+    "change",
+    toggleTargets
+);
+
 function setTodayDate(){
 
     const today =
@@ -2345,6 +2487,7 @@ function setTodayDate(){
 setTodayDate();
 render();
 loadTargets();
+restoreTargetsVisibility();
 
 </script>
 
