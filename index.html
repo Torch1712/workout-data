@@ -245,7 +245,7 @@ tr:hover{
 	}
 }
 
-/* ===================================================
+/* =================================================== */
 
 /* ======================= */
 /* Historique mobile */
@@ -349,6 +349,11 @@ input:checked + .slider:before{
 </head>
 
 <body>
+
+<div class="card">
+	<div id="levelInfo"></div>
+</div>
+
 
 <div class="card">
 
@@ -546,12 +551,6 @@ input:checked + .slider:before{
 	<div class="chart-container">
 		<canvas id="weeklyChart"></canvas>
 	</div>
-	
-	<div class="card">
-		<h2>🔥 Régularité</h2>
-		<div id="streakInfo"></div>
-	</div>
-
 </div>
 
 <div class="card">
@@ -1187,7 +1186,7 @@ function render(){
 
     drawWeeklyChart();
 	drawProgressRings();
-	calculateStreaks();
+	calculateLevel();
 }
 
 function addOrUpdate(){
@@ -2059,7 +2058,7 @@ function drawProgressRings(){
 	animateRings();
 }
 
-function calculateStreaks(){
+function calculateLevel(){
 
     const targets =
         JSON.parse(
@@ -2072,9 +2071,7 @@ function calculateStreaks(){
         Object.keys(targets)
         .sort();
 
-    let currentStreak = 0;
-    let bestStreak = 0;
-    let runningStreak = 0;
+    let level = 0;
 
     allWeeks.forEach(weekKey=>{
 
@@ -2097,6 +2094,7 @@ function calculateStreaks(){
                 );
 
             const sessionKey =
+
                 info.year +
                 "-S" +
                 String(info.week)
@@ -2121,7 +2119,7 @@ function calculateStreaks(){
             }
         });
 
-        const weekValidated =
+        const validated =
 
             realised.pompes >=
             target.pompes
@@ -2141,213 +2139,77 @@ function calculateStreaks(){
             realised.abdos >=
             target.abdos;
 
-        if(
-            weekValidated
-        ){
+        if(validated){
 
-            runningStreak++;
-
-            if(
-                runningStreak >
-                bestStreak
-            ){
-
-                bestStreak =
-                    runningStreak;
-            }
+            level++;
         }
         else{
 
-            runningStreak = 0;
+            level--;
+        }
+
+        if(level < 0){
+
+            level = 0;
         }
     });
 
-    currentStreak = 0;
+    let rank = "";
+    let rankColor = "";
 
-    for(
-        let i =
-            allWeeks.length - 1;
-        i >= 0;
-        i--
-    ){
-
-        const weekKey =
-            allWeeks[i];
-
-        const target =
-            targets[weekKey];
-
-        let realised = {
-
-            pompes:0,
-            squats:0,
-            pompesv:0,
-            abdos:0
-        };
-
-        sessions.forEach(session=>{
-
-            const info =
-                getISOWeek(
-                    session.date
-                );
-
-            const sessionKey =
-                info.year +
-                "-S" +
-                String(info.week)
-                .padStart(2,'0');
-
-            if(
-                sessionKey ===
-                weekKey
-            ){
-
-                realised.pompes +=
-                    session.pompes;
-
-                realised.squats +=
-                    session.squats;
-
-                realised.pompesv +=
-                    session.pompesv;
-
-                realised.abdos +=
-                    session.abdos;
-            }
-        });
-
-        const weekValidated =
-
-            realised.pompes >=
-            target.pompes
-
-            &&
-
-            realised.squats >=
-            target.squats
-
-            &&
-
-            realised.pompesv >=
-            target.pompesv
-
-            &&
-
-            realised.abdos >=
-            target.abdos;
-
-        if(
-            weekValidated
-        ){
-
-            currentStreak++;
-        }
-        else{
-
-            break;
-        }
+    if(level <= 5){
+        rank = "⭐ Débutant";
+        rankColor = "#9ca3af";
+    }
+    else if(level <= 10){
+        rank = "🥉 Bronze";
+        rankColor = "#cd7f32";
+    }
+    else if(level <= 20){
+        rank = "🥈 Argent";
+        rankColor = "#c0c0c0";
+    }
+    else if(level <= 35){
+        rank = "🥇 Or";
+        rankColor = "#ffd700";
+    }
+    else{
+        rank = "💎 Diamant";
+        rankColor = "#00c2ff";
     }
 
-    document
-        .getElementById(
-            "streakInfo"
-        )
-        .innerHTML = `
+	document
+	.getElementById(
+		"levelInfo"
+	)
+	.innerHTML = `
 
-        <div style="font-size:18px;">
+		<div style="
+			text-align:center;
+		">
 
-            🔥 Série actuelle :
-            <strong>
-                ${currentStreak}
-            </strong>
-            semaine(s)
+			<div style="
+				font-size:28px;
+				font-weight:bold;
+				color:${rankColor};
+				margin-bottom:10px;
+			">
 
-        </div>
+				${rank}
 
-        <br>
+			</div>
 
-        <div style="font-size:18px;">
+			<div style="
+				font-size:36px;
+				font-weight:bold;
+			">
 
-            🏆 Record :
-            <strong>
-                ${bestStreak}
-            </strong>
-            semaine(s)
+				Level ${level}
 
-        </div>
+			</div>
 
-        <br>
-
-        <div>
-
-            ✅ Semaines validées :
-            ${
-                allWeeks.filter(
-                    week=>{
-
-                        const target =
-                            targets[week];
-
-                        let realised = {
-
-                            pompes:0,
-                            squats:0,
-                            pompesv:0,
-                            abdos:0
-                        };
-
-                        sessions.forEach(s=>{
-
-                            const info =
-                                getISOWeek(
-                                    s.date
-                                );
-
-                            const key =
-                                info.year +
-                                "-S" +
-                                String(info.week)
-                                .padStart(2,'0');
-
-                            if(
-                                key === week
-                            ){
-
-                                realised.pompes += s.pompes;
-                                realised.squats += s.squats;
-                                realised.pompesv += s.pompesv;
-                                realised.abdos += s.abdos;
-                            }
-                        });
-
-                        return (
-
-                            realised.pompes >= target.pompes
-
-                            &&
-
-                            realised.squats >= target.squats
-
-                            &&
-
-                            realised.pompesv >= target.pompesv
-
-                            &&
-
-                            realised.abdos >= target.abdos
-                        );
-                    }
-                ).length
-            }
-
-            /
-
-            ${allWeeks.length}
-
-        </div>
-
-    `;
+		</div>
+	`;
 }
 
 document
@@ -2462,26 +2324,31 @@ document
 
 function setTodayDate(){
 
-    const today =
-        new Date();
-
-    const localDate =
-
-        today.getFullYear()
-        + "-"
-        + String(
-            today.getMonth()+1
-        ).padStart(2,"0")
-        + "-"
-        + String(
-            today.getDate()
-        ).padStart(2,"0");
-
-    document
-        .getElementById(
+    const dateField =
+        document.getElementById(
             "date"
-        )
-        .value = localDate;
+        );
+
+    if(!dateField.value){
+
+        const today =
+            new Date();
+
+        const localDate =
+
+            today.getFullYear()
+            + "-"
+            + String(
+                today.getMonth()+1
+            ).padStart(2,"0")
+            + "-"
+            + String(
+                today.getDate()
+            ).padStart(2,"0");
+
+        dateField.value =
+            localDate;
+    }
 }
 
 setTodayDate();
