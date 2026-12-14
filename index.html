@@ -972,27 +972,25 @@ function drawWeeklyChart(){
 
             labels:labels,
 
-            datasets:[
-                {
-				    type:"line",
-                    label:"Objectif",
-                    data:targetValues,
-                    borderColor:
-                        "#1e88e5",
-                    borderWidth:3,
-                    pointRadius:4,
-                    pointHoverRadius:6,
-                    tension:0
-                },
-                {
+			datasets:[
+				{
+					type:"line",
+					label:"Objectif",
+					data:targetValues,
+					borderColor:"#1e88e5",
+					borderWidth:3,
+					pointRadius:4,
+					pointHoverRadius:6,
+					tension:0
+				},
+				{
 					type:"bar",
-                    label:"Réalisé",
-                    data:values,
-                    backgroundColor:
-                        barColors,
-                    borderRadius:4
-                }
-            ]
+					label:"Réalisé",
+					data:values,
+					backgroundColor:barColors,
+					borderRadius:4
+				}
+			]
         },
 
         options:{
