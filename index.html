@@ -2066,11 +2066,6 @@ function calculateLevel(){
     const allWeeks = Object.keys(targets)
         .filter(key => key <= currentWeekKey)
         .sort();
-	
-	alert(
-    "Semaine actuelle : " + currentWeekKey +
-    "\nSemaines calculées : " + allWeeks.join(", ")
-	);
 
     let level = 0;
 
@@ -2112,13 +2107,6 @@ function calculateLevel(){
             realised.squats >= target.squats &&
             realised.pompesv >= target.pompesv &&
             realised.abdos >= target.abdos;
-
-		console.log(
-    		"Semaine :", weekKey,
-    		"Réalisé :", realised,
-    		"Objectifs :", target,
-    		"Validée :", validated
-		);
 
         const isCurrentWeek =
             weekKey === currentWeekKey;
