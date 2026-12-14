@@ -2066,6 +2066,11 @@ function calculateLevel(){
     const allWeeks = Object.keys(targets)
         .filter(key => key <= currentWeekKey)
         .sort();
+	
+	alert(
+    "Semaine actuelle : " + currentWeekKey +
+    "\nSemaines calculées : " + allWeeks.join(", ")
+	);
 
     let level = 0;
 
