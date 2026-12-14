@@ -746,80 +746,73 @@ function populateYears(){
 
 function buildWeeklyData(){
 
-    const selectedYear =
-        Number(
-            document
-            .getElementById(
-                "yearSelect"
-            )
-            .value
-        );
+    const selectedYear = Number(
+        document.getElementById("yearSelect").value
+    );
+
+    const targets = JSON.parse(
+        localStorage.getItem(TARGET_KEY) || "{}"
+    );
 
     const weeks = {};
 
-    for(
-        let i = 1;
-        i <= 52;
-        i++
-    ){
+    // Créer uniquement les semaines avec objectifs
+    Object.keys(targets).forEach(key => {
 
-        const key =
-            "S" +
-            String(i)
-            .padStart(2,'0');
+        const parts = key.split("-S");
 
-        weeks[key] = {
+        const year = Number(parts[0]);
+        const week = Number(parts[1]);
 
-            pompes:0,
-            squats:0,
-            pompesv:0,
-            abdos:0
+        if(year !== selectedYear){
+            return;
+        }
+
+        const label = "S" + String(week).padStart(2, "0");
+
+        weeks[label] = {
+            pompes: 0,
+            squats: 0,
+            pompesv: 0,
+            abdos: 0
         };
-    }
 
-    sessions.forEach(session=>{
-
-        const info =
-            getISOWeek(
-                session.date
-            );
-
-        if(
-            info.year !==
-            selectedYear
-        ){
-            return;
-        }
-
-        const key =
-            "S" +
-            String(
-                info.week
-            ).padStart(
-                2,
-                '0'
-            );
-
-        if(
-            !weeks[key]
-        ){
-            return;
-        }
-
-        weeks[key].pompes +=
-            session.pompes;
-
-        weeks[key].squats +=
-            session.squats;
-
-        weeks[key].pompesv +=
-            session.pompesv;
-
-        weeks[key].abdos +=
-            session.abdos;
     });
 
-    return weeks;
+    // Ajouter les répétitions réalisées
+    sessions.forEach(session => {
+
+        const info = getISOWeek(session.date);
+
+        if(info.year !== selectedYear){
+            return;
+        }
+
+        const label =
+            "S" + String(info.week).padStart(2, "0");
+
+        // Ignorer les semaines sans objectif
+        if(!weeks[label]){
+            return;
+        }
+
+        weeks[label].pompes += session.pompes;
+        weeks[label].squats += session.squats;
+        weeks[label].pompesv += session.pompesv;
+        weeks[label].abdos += session.abdos;
+
+    });
+
+    // Trier les semaines chronologiquement
+    const sortedWeeks = {};
+
+    Object.keys(weeks)
+        .sort()
+        .forEach(key => {
+            sortedWeeks[key] = weeks[key];
+        });
+
+    return sortedWeeks;
 }
 
 function drawWeeklyChart(){
