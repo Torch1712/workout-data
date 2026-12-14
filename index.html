@@ -2113,6 +2113,13 @@ function calculateLevel(){
             realised.pompesv >= target.pompesv &&
             realised.abdos >= target.abdos;
 
+		console.log(
+    		"Semaine :", weekKey,
+    		"Réalisé :", realised,
+    		"Objectifs :", target,
+    		"Validée :", validated
+		);
+
         const isCurrentWeek =
             weekKey === currentWeekKey;
 
