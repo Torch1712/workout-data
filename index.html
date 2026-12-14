@@ -1526,6 +1526,7 @@ function saveTargets(){
         "Objectifs sauvegardés"
     );
 	drawProgressRings();
+	calculateLevel();
 }
 
 function loadTargets(){
@@ -2051,165 +2052,130 @@ function drawProgressRings(){
 
 function calculateLevel(){
 
-    const targets =
-        JSON.parse(
-            localStorage.getItem(
-                TARGET_KEY
-            ) || "{}"
-        );
+    const targets = JSON.parse(
+        localStorage.getItem(TARGET_KEY) || "{}"
+    );
 
-	const today = new Date();
+    const currentInfo = getISOWeek(new Date());
 
-	const currentInfo = getISOWeek(today);
+    const currentWeekKey =
+        currentInfo.year +
+        "-S" +
+        String(currentInfo.week).padStart(2, "0");
 
-	const currentWeekKey =
-		currentInfo.year +
-		"-S" +
-		String(currentInfo.week).padStart(2, "0");
-
-	const allWeeks = Object.keys(targets)
-		.filter(weekKey => weekKey <= currentWeekKey)
-		.sort();
+    const allWeeks = Object.keys(targets)
+        .filter(key => key <= currentWeekKey)
+        .sort();
 
     let level = 0;
 
-    allWeeks.forEach(weekKey=>{
+    allWeeks.forEach(weekKey => {
 
-        const target =
-            targets[weekKey];
+        const target = targets[weekKey];
 
-        let realised = {
+        if(!target){
+            return;
+        }
 
-            pompes:0,
-            squats:0,
-            pompesv:0,
-            abdos:0
+        const realised = {
+            pompes: 0,
+            squats: 0,
+            pompesv: 0,
+            abdos: 0
         };
 
-        sessions.forEach(session=>{
+        sessions.forEach(session => {
 
-            const info =
-                getISOWeek(
-                    session.date
-                );
+            const info = getISOWeek(session.date);
 
             const sessionKey =
-
                 info.year +
                 "-S" +
-                String(info.week)
-                .padStart(2,'0');
+                String(info.week).padStart(2, "0");
 
-            if(
-                sessionKey ===
-                weekKey
-            ){
+            if(sessionKey === weekKey){
 
-                realised.pompes +=
-                    session.pompes;
-
-                realised.squats +=
-                    session.squats;
-
-                realised.pompesv +=
-                    session.pompesv;
-
-                realised.abdos +=
-                    session.abdos;
+                realised.pompes += session.pompes;
+                realised.squats += session.squats;
+                realised.pompesv += session.pompesv;
+                realised.abdos += session.abdos;
             }
         });
 
         const validated =
+            realised.pompes >= target.pompes &&
+            realised.squats >= target.squats &&
+            realised.pompesv >= target.pompesv &&
+            realised.abdos >= target.abdos;
 
-            realised.pompes >=
-            target.pompes
-
-            &&
-
-            realised.squats >=
-            target.squats
-
-            &&
-
-            realised.pompesv >=
-            target.pompesv
-
-            &&
-
-            realised.abdos >=
-            target.abdos;
+        const isCurrentWeek =
+            weekKey === currentWeekKey;
 
         if(validated){
 
             level++;
-        }
-        else{
 
-            level--;
+        } else if(!isCurrentWeek){
+
+            // Pénalité uniquement pour une semaine terminée
+            level = Math.max(0, level - 1);
+
         }
 
-        if(level < 0){
-
-            level = 0;
-        }
     });
 
     let rank = "";
     let rankColor = "";
 
     if(level <= 5){
+
         rank = "⭐ Débutant";
         rankColor = "#9ca3af";
-    }
-    else if(level <= 10){
+
+    } else if(level <= 10){
+
         rank = "🥉 Bronze";
         rankColor = "#cd7f32";
-    }
-    else if(level <= 20){
+
+    } else if(level <= 20){
+
         rank = "🥈 Argent";
         rankColor = "#c0c0c0";
-    }
-    else if(level <= 35){
+
+    } else if(level <= 35){
+
         rank = "🥇 Or";
         rankColor = "#ffd700";
-    }
-    else{
+
+    } else {
+
         rank = "💎 Diamant";
         rankColor = "#00c2ff";
+
     }
 
-	document
-	.getElementById(
-		"levelInfo"
-	)
-	.innerHTML = `
+    document.getElementById("levelInfo").innerHTML = `
 
-		<div style="
-			text-align:center;
-		">
+        <div style="text-align:center;">
 
-			<div style="
-				font-size:28px;
-				font-weight:bold;
-				color:${rankColor};
-				margin-bottom:10px;
-			">
+            <div style="
+                font-size:28px;
+                font-weight:bold;
+                color:${rankColor};
+                margin-bottom:10px;
+            ">
+                ${rank}
+            </div>
 
-				${rank}
+            <div style="
+                font-size:36px;
+                font-weight:bold;
+            ">
+                Level ${level}
+            </div>
 
-			</div>
-
-			<div style="
-				font-size:36px;
-				font-weight:bold;
-			">
-
-				Level ${level}
-
-			</div>
-
-		</div>
-	`;
+        </div>
+    `;
 }
 
 document
