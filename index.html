@@ -1049,7 +1049,6 @@ function drawWeeklyChart(){
     });
 }
 
-
 function render(){
 
     populateYears();
@@ -1784,7 +1783,6 @@ function importJson(event){
     );
 }
 
-
 document
 .getElementById(
     "saveTargetBtn"
@@ -2067,9 +2065,18 @@ function calculateLevel(){
             ) || "{}"
         );
 
-    const allWeeks =
-        Object.keys(targets)
-        .sort();
+	const today = new Date();
+
+	const currentInfo = getISOWeek(today);
+
+	const currentWeekKey =
+		currentInfo.year +
+		"-S" +
+		String(currentInfo.week).padStart(2, "0");
+
+	const allWeeks = Object.keys(targets)
+		.filter(weekKey => weekKey <= currentWeekKey)
+		.sort();
 
     let level = 0;
 
