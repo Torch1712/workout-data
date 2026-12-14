@@ -972,25 +972,42 @@ function drawWeeklyChart(){
 
             labels:labels,
 
-			datasets:[
-				{
-					type:"line",
-					label:"Objectif",
-					data:targetValues,
-					borderColor:"#1e88e5",
-					borderWidth:3,
-					pointRadius:4,
-					pointHoverRadius:6,
-					tension:0
-				},
-				{
-					type:"bar",
-					label:"Réalisé",
-					data:values,
-					backgroundColor:barColors,
-					borderRadius:4
-				}
-			]
+            datasets:[
+
+                {
+
+                    type:"bar",
+
+                    label:"Réalisé",
+
+                    data:values,
+
+                    backgroundColor:
+                        barColors,
+
+                    borderRadius:4
+                },
+
+                {
+
+                    type:"line",
+
+                    label:"Objectif",
+
+                    data:targetValues,
+
+                    borderColor:
+                        "#1e88e5",
+
+                    borderWidth:3,
+
+                    pointRadius:4,
+
+                    pointHoverRadius:6,
+
+                    tension:0
+                }
+            ]
         },
 
         options:{
@@ -2049,6 +2066,11 @@ function calculateLevel(){
     const allWeeks = Object.keys(targets)
         .filter(key => key <= currentWeekKey)
         .sort();
+	
+	alert(
+    "Semaine actuelle : " + currentWeekKey +
+    "\nSemaines calculées : " + allWeeks.join(", ")
+	);
 
     let level = 0;
 
